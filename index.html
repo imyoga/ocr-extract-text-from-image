@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Image → Text OCR | Vanilla JS</title>
+		<meta
+			name="description"
+			content="Client-side OCR: extract text from images using Tesseract.js. Drag & drop, history, copy & download."
+		/>
+		<link rel="preconnect" href="https://unpkg.com" />
+		<link rel="stylesheet" href="css/styles.css" />
+	</head>
+	<body>
+		<div class="theme-toggle">
+			<button id="themeBtn" aria-label="Toggle theme">
+				🌙 <span>Dark</span>
+			</button>
+		</div>
+		<header>
+			<h1>Image → Text OCR</h1>
+			<p>
+				Pure client-side OCR using <strong>Tesseract.js</strong>. Drop or select
+				an image (PNG, JPG, WEBP, etc.). We process it in your browser with
+				WebAssembly - no server upload. Multiple extracts are kept in a local
+				history (in-memory) for quick reference.
+			</p>
+		</header>
+		<main>
+			<!-- LEFT: Upload & preview -->
+			<section class="panel" aria-labelledby="uploadTitle">
+				<h2 id="uploadTitle">1. Image</h2>
+				<div
+					class="drop"
+					id="dropZone"
+					tabindex="0"
+					role="button"
+					aria-label="Drop image here or activate to open file dialog"
+				>
+					<input type="file" id="fileInput" accept="image/*" />
+					<div class="preview" id="preview" aria-live="polite">
+						<div class="placeholder">
+							Drag & Drop image<br />or<br /><button
+								class="select-btn"
+								id="browseBtn"
+								type="button"
+							>
+								📁 Choose Image
+							</button>
+						</div>
+					</div>
+					<div class="zoom-wrap hidden" id="zoomWrap">
+						<label for="zoomRange">Zoom</label>
+						<input id="zoomRange" type="range" min="50" max="200" value="100" />
+						<span id="zoomLabel">100%</span>
+					</div>
+					<small
+						>All processing stays local · Max dims auto-shrunk to 2500px</small
+					>
+				</div>
+				<div class="actions">
+					<div class="lang-box">
+						<input
+							id="langFilter"
+							type="text"
+							placeholder="Filter languages..."
+							aria-label="Filter languages"
+						/>
+						<select
+							id="langSelect"
+							class="lang-select"
+							title="Languages (multi-select)"
+							multiple
+							size="6"
+						></select>
+						<div class="lang-helpers">
+							<button
+								type="button"
+								class="btn outline"
+								id="langSelectAll"
+								title="Select all languages (slow)"
+							>
+								All
+							</button>
+							<button
+								type="button"
+								class="btn outline"
+								id="langClear"
+								title="Clear language selection"
+							>
+								Clear
+							</button>
+						</div>
+						<small
+							style="
+								display: block;
+								margin-top: 0.15rem;
+								line-height: 1.25;
+								font-size: 0.6rem;
+							"
+							>Multi-select with Ctrl/Cmd or Shift. More langs = slower startup
+							& larger downloads. Default: English (eng).</small
+						>
+					</div>
+					<button class="btn accent glow" id="runBtn" disabled>
+						▶ Run OCR
+					</button>
+					<button class="btn outline" id="reprocessBtn" disabled>
+						↻ Reprocess
+					</button>
+					<button class="btn" id="clearBtn" disabled>🧽 Clear</button>
+					<button class="btn danger" id="cancelBtn" disabled>✕ Cancel</button>
+					<button class="btn" id="rotateBtn" disabled>⟳ Rotate 90°</button>
+				</div>
+				<div class="progress hidden" id="progressBar" aria-hidden="true">
+					<span></span>
+				</div>
+				<div class="progress-label" id="progressLabel" hidden>
+					<span id="progressText">Idle</span><span id="confidenceText"></span>
+				</div>
+			</section>
+
+			<!-- RIGHT: Output & history -->
+			<section class="panel" aria-labelledby="outputTitle">
+				<h2 id="outputTitle">2. Extracted Text</h2>
+				<div class="output-wrap">
+					<div
+						class="flex"
+						style="justify-content: space-between; align-items: center"
+					>
+						<div class="badge" id="statusBadge">STATUS: READY</div>
+						<div class="flex" style="gap: 0.4rem">
+							<button class="btn outline" id="copyBtn" disabled>📋 Copy</button>
+							<button class="btn outline" id="downloadBtn" disabled>
+								💾 Save .txt
+							</button>
+						</div>
+					</div>
+					<div id="output" class="output" aria-live="polite"></div>
+				</div>
+				<h2 style="margin-top: 2rem">History</h2>
+				<div id="history" class="history" aria-live="polite">
+					<div class="empty-hist" id="histEmpty">No extractions yet.</div>
+				</div>
+			</section>
+		</main>
+		<footer>
+			Built with vanilla JS & Tesseract.js. No image data leaves this device.
+			Performance depends on image size & complexity.
+		</footer>
+
+		<!-- OCR Library -->
+		<script src="https://unpkg.com/tesseract.js@5/dist/tesseract.min.js"></script>
+		<script src="js/app.js"></script>
+	</body>
+</html>
